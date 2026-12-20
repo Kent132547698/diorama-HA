@@ -238,7 +238,9 @@ export default function DecorModel({ kind, item, state }: Props) {
           l={p('length')}
           h={p('height')}
           reach={p('reach')}
-          flip={p(style === 'quarter' ? 'flip' : 'rail') > 0.5}
+          flip={p(style === 'quarter' ? 'flip' : style === 'u_turn' ? 'turn' : 'rail') > 0.5}
+          steps={p('steps')}
+          guardrail={p('guardrail') > 0.5}
           paint={paint}
         />
       )
