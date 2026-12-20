@@ -1831,6 +1831,9 @@ export const DECORATION_KINDS: DecorationKind[] = [
       only(p('reach', 'Second flight', 1.6, 0.5, 4), ['quarter']),
       only(flag('flip', 'Turn left'), ['quarter']),
       only(flag('rail', 'Rail on left'), ['open', 'closed']),
+      only(p('steps', 'Number of steps', 16, 6, 30, 1, ''), ['u_turn']),
+      only(flag('turn', 'Turn left'), ['u_turn']),
+      only(flag('guardrail', 'Guardrail', 1), ['u_turn']),
     ],
     STAIRS_OPEN.colors ?? {},
     STAIRS_OPEN.materials ?? {},
@@ -1852,6 +1855,15 @@ export const DECORATION_KINDS: DecorationKind[] = [
         // up the first flight and 1.6 m across the second, a common way to
         // fit a storey into a hall.
         params: { length: 2.2, reach: 1.6 },
+        colors: { treads: SCANDI.oak, risers: '#f3f1ec', rail: '#2b2c2d' },
+        materials: { treads: 'wood', risers: 'matte', rail: 'metal' },
+      },
+      {
+        id: 'u_turn',
+        label: '180° Winder Turn',
+        // One ascending flight, with four balanced treads making two
+        // successive quarter turns together at the top.
+        params: { length: 2.8, steps: 16 },
         colors: { treads: SCANDI.oak, risers: '#f3f1ec', rail: '#2b2c2d' },
         materials: { treads: 'wood', risers: 'matte', rail: 'metal' },
       },
@@ -3670,6 +3682,10 @@ export function footprint(
   if (kind.id === 'stairs' && decorationVariant(kind, variant)?.id === 'quarter') {
     const v = (id: string) => paramValue(kind, params, id, variant)
     return [v('width') + v('reach'), v('length')]
+  }
+  if (kind.id === 'stairs' && decorationVariant(kind, variant)?.id === 'u_turn') {
+    const v = (id: string) => paramValue(kind, params, id, variant)
+    return [v('width') * 2, v('length') + v('width')]
   }
   const screen = kind.params.some(x => x.id === 'inches')
   const w = screen
