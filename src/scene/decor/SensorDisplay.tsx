@@ -20,7 +20,6 @@ export default function SensorDisplay({ kind, item, state }: Props) {
   const textColor = item.colors?.text ?? '#ffffff'
 
   return (
-    <>
     <Billboard position={[0, elevation, 0]} follow lockX={false} lockY={false} lockZ={false}>
       <Text
         fontSize={fontSize}
@@ -35,12 +34,20 @@ export default function SensorDisplay({ kind, item, state }: Props) {
       >
         {display}
       </Text>
-    </Billboard>
       {item.icon && (
-        <Html position={[-0.42, elevation, 0]} center distanceFactor={8} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-          <ha-icon icon={item.icon} style={{ color: textColor, '--mdc-icon-size': `${Math.max(16, fontSize * 110)}px` } as CSSProperties} />
+        <Html
+          position={[-0.42, 0, 0]}
+          center
+          distanceFactor={8}
+          zIndexRange={[10, 0]}
+          style={{ pointerEvents: 'none' }}
+        >
+          <ha-icon
+            icon={item.icon}
+            style={{ color: textColor, '--mdc-icon-size': `${Math.max(16, fontSize * 110)}px` } as CSSProperties}
+          />
         </Html>
       )}
-    </>
+    </Billboard>
   )
 }
