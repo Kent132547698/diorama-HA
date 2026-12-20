@@ -112,6 +112,7 @@ const RoomListOnlyModel: FamilyModel = () => (
 
 const KIND_MODELS: Record<string, FamilyModel> = {
   fireplace: HearthModel,
+  pellet_stove: HearthModel,
   christmas_tree: HearthModel,
   pet_feeder: HearthModel,
   litter_box: HearthModel,
