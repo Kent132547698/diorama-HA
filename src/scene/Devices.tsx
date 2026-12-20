@@ -495,7 +495,11 @@ export default function Devices({
       const entity = hass.states[item.level_entity_id]
       if (entity) {
         if (item.level_mode === 'binary') {
-          metered = { ...metered, lowLevel: entity.state.toLowerCase() === 'on' }
+          const binary = entity.state.toLowerCase()
+          metered = {
+            ...metered,
+            lowLevel: binary === 'on' ? true : binary === 'off' ? false : undefined,
+          }
         } else {
           const value = Number(entity.state)
           if (Number.isFinite(value) && entity.state.trim() !== '')
