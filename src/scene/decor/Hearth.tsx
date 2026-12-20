@@ -261,87 +261,130 @@ function Stove({ p, c, M, on }: Look) {
   )
 }
 
-// A compact cylindrical pellet stove with a round front window. Its flame
-// follows the stove state; the small front gauge is absent until a level
-// entity is configured.
+// The MCZ Hera XUP: a tall, softly rounded steel cylinder, cast-iron
+// crown and top flue, with a narrow vertical glass door and a discreet
+// control panel. The burner is visible only while the stove is on.
 function PelletStove({ p, c, M, on, state }: Look & { state: ItemState | null }) {
   const w = p('width')
   const h = p('height')
   const r = w / 2
-  const foot = 0.055
+  const foot = 0.045
   const bodyH = h - foot
-  const windowW = r * 0.88
-  const windowH = bodyH * 0.34
-  const windowY = foot + bodyH * 0.56
-  const front = r * 0.94
+  const depthScale = 1.12
+  const front = r * depthScale + 0.004
+  const windowW = r * 0.66
+  const windowH = bodyH * 0.43
+  const windowY = foot + bodyH * 0.53
   const hasLevel = state?.granules !== undefined || state?.lowLevel !== undefined
   const filled = state?.lowLevel === undefined
     ? Math.round((state?.granules ?? 0) * 10)
     : state.lowLevel ? 2 : 10
   const gaugeColor = state?.lowLevel ? '#e34b3f' : c('level')
-  const frame = '#343638'
+  const iron = '#292c2e'
+  const frame = '#202326'
+  const lit = useEased(on ? 1 : 0, 1.8)
   return (
     <group>
-      <mesh position={[0, foot / 2, 0]} castShadow>
-        <cylinderGeometry args={[r * 0.9, r * 0.94, foot, SEG]} />
-        {M('body')}
+      {/* Slightly oval steel casing, with a recessed foot and a curved crown. */}
+      <mesh position={[0, foot / 2, 0]} castShadow scale={[1, 1, depthScale]}>
+        <cylinderGeometry args={[r * 0.91, r * 0.96, foot, SEG]} />
+        <Material color={iron} material="metal" />
       </mesh>
-      <mesh position={[0, foot + bodyH / 2, 0]} castShadow receiveShadow>
+      <mesh position={[0, foot + bodyH / 2, 0]} castShadow receiveShadow scale={[1, 1, depthScale]}>
         <cylinderGeometry args={[r, r, bodyH, SEG]} />
         {M('body')}
       </mesh>
-      <mesh position={[0, h - 0.012, 0]} castShadow>
-        <cylinderGeometry args={[r * 1.02, r * 1.02, 0.024, SEG]} />
-        {M('body')}
+      {/* The cast-iron top is proud of the steel casing. */}
+      <mesh position={[0, h - 0.018, 0]} castShadow scale={[1, 1, depthScale]}>
+        <cylinderGeometry args={[r * 1.025, r * 1.025, 0.036, SEG]} />
+        <Material color={iron} material="metal" />
       </mesh>
-      {/* Recessed rectangular combustion chamber behind the front glass. */}
-      <mesh position={[0, windowY, front - 0.048]}>
-        <planeGeometry args={[windowW * 0.92, windowH * 0.92]} />
-        <meshStandardMaterial color="#17191a" roughness={0.92} />
+      <mesh position={[0, h + 0.004, 0]} scale={[1, 1, depthScale]}>
+        <torusGeometry args={[r * 0.78, 0.006, 6, SEG]} />
+        <Material color="#4a4d4f" material="metal" />
       </mesh>
-      <mesh position={[0, windowY - windowH * 0.36, front - 0.032]}>
-        <boxGeometry args={[windowW * 0.72, 0.018, 0.03]} />
-        <meshStandardMaterial color="#55504a" metalness={0.72} roughness={0.48} />
+      <mesh position={[0, h + 0.006, 0]} scale={[1, 1, depthScale]}>
+        <torusGeometry args={[r * 0.62, 0.004, 6, SEG]} />
+        <Material color="#4a4d4f" material="metal" />
+      </mesh>
+      {/* XUP top exhaust connection and the short visible flue. */}
+      <mesh position={[0, h + 0.045, -r * 0.12]} castShadow>
+        <cylinderGeometry args={[0.075, 0.082, 0.06, SEG]} />
+        <Material color={iron} material="metal" />
+      </mesh>
+      <mesh position={[0, h + 0.25, -r * 0.12]} castShadow>
+        <cylinderGeometry args={[0.064, 0.064, 0.36, SEG]} />
+        <Material color="#242729" material="metal" />
+      </mesh>
+      {/* Small integrated control panel on the top, facing upward. */}
+      <mesh position={[0, h + 0.006, r * 0.55]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.075, 0.035]} />
+        <meshStandardMaterial color="#101619" emissive="#79b9cf" emissiveIntensity={0.22 * lit} />
+      </mesh>
+      <mesh position={[0.052, h + 0.008, r * 0.55]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.006, 12]} />
+        <meshStandardMaterial color="#b6c4c8" metalness={0.6} roughness={0.4} />
+      </mesh>
+
+      {/* Dark recessed combustion chamber, behind a tall narrow glass door. */}
+      <mesh position={[0, windowY, front - 0.045]}>
+        <planeGeometry args={[windowW * 0.94, windowH * 0.94]} />
+        <meshStandardMaterial color="#101213" roughness={0.96} />
+      </mesh>
+      <mesh position={[0, windowY - windowH * 0.37, front - 0.028]}>
+        <boxGeometry args={[windowW * 0.72, 0.018, 0.025]} />
+        <meshStandardMaterial color="#575b5c" metalness={0.72} roughness={0.48} />
       </mesh>
       <Flames
         on={on}
-        width={windowW * 0.78}
-        height={windowH * 0.78}
+        width={windowW * 0.72}
+        height={windowH * 0.72}
         count={7}
-        position={[0, windowY - windowH * 0.22, front - 0.025]}
+        position={[0, windowY - windowH * 0.2, front - 0.024]}
         outer={c('flame')}
         mid="#ffad38"
         inner="#fff0b0"
       />
-      {/* Transparent rectangular pane, with a slim metal surround. */}
-      <mesh position={[0, windowY, front + 0.004]}>
-        <planeGeometry args={[windowW * 0.9, windowH * 0.9]} />
-        <Glass color="#dcecf2" opacity={0.10} />
+      {/* Clear glass, not a black panel: the dark surround belongs to the door frame. */}
+      <mesh position={[0, windowY, front + 0.002]}>
+        <planeGeometry args={[windowW * 0.84, windowH * 0.9]} />
+        <Glass color="#e5f1f3" opacity={0.075} />
       </mesh>
       {[-1, 1].map(s => (
         <group key={s}>
           <mesh position={[0, windowY + s * (windowH * 0.46), front + 0.012]}>
-            <boxGeometry args={[windowW + 0.035, 0.018, 0.022]} />
-            <meshStandardMaterial color={frame} metalness={0.78} roughness={0.34} />
+            <boxGeometry args={[windowW * 0.94, 0.022, 0.024]} />
+            <meshStandardMaterial color={frame} metalness={0.82} roughness={0.32} />
           </mesh>
-          <mesh position={[s * (windowW * 0.46), windowY, front + 0.012]}>
-            <boxGeometry args={[0.018, windowH * 0.94, 0.022]} />
-            <meshStandardMaterial color={frame} metalness={0.78} roughness={0.34} />
+          <mesh position={[s * (windowW * 0.47), windowY, front + 0.012]}>
+            <boxGeometry args={[0.022, windowH * 0.94, 0.024]} />
+            <meshStandardMaterial color={frame} metalness={0.82} roughness={0.32} />
           </mesh>
         </group>
       ))}
+      {/* Door handle and lower air slots. */}
+      <mesh position={[windowW * 0.58, windowY + windowH * 0.28, front + 0.018]}>
+        <boxGeometry args={[0.014, 0.075, 0.018]} />
+        <Material color="#777b7c" material="metal" />
+      </mesh>
+      {Array.from({ length: 5 }, (_, i) => (
+        <mesh key={i} position={[(i - 2) * 0.026, foot + bodyH * 0.105, front - 0.002]}>
+          <boxGeometry args={[0.016, 0.004, 0.008]} />
+          <meshStandardMaterial color="#171a1b" metalness={0.2} />
+        </mesh>
+      ))}
       <Halo
         on={on}
-        position={[0, windowY, front + 0.22]}
+        position={[0, windowY, front + 0.2]}
         color={c('flame')}
-        intensity={0.45}
-        distance={1.6}
+        intensity={0.38}
+        distance={1.5}
       />
       {hasLevel && (
-        <group position={[r * 0.67, foot + bodyH * 0.3, front + 0.008]}>
+        <group position={[r * 0.78, foot + bodyH * 0.29, front * 0.88]}>
           {Array.from({ length: 10 }, (_, i) => (
             <mesh key={i} position={[0, i * 0.018, 0]}>
-              <boxGeometry args={[0.026, 0.012, 0.009]} />
+              <boxGeometry args={[0.024, 0.011, 0.008]} />
               <meshStandardMaterial
                 color={i < filled ? gaugeColor : '#252729'}
                 emissive={i < filled ? gaugeColor : '#000000'}
