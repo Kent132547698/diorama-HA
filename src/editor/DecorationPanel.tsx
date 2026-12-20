@@ -780,6 +780,69 @@ export default function DecorationPanel({
                 ]}
                 onChange={v => onBind(item.id, v || null)}
               />
+              {(kind.id === 'blind' || kind.id === 'pellet_stove') && hass && (() => {
+                const entities = Object.entries(hass.states)
+                  .filter(([id]) => {
+                    const domain = id.split('.')[0]
+                    return kind.id === 'blind'
+                      ? ['sensor', 'binary_sensor', 'input_text', 'input_boolean', 'cover'].includes(domain)
+                      : ['sensor', 'binary_sensor', 'input_boolean', 'switch', 'input_text'].includes(domain)
+                  })
+                  .sort((a, b) =>
+                    String(a[1].attributes.friendly_name ?? a[0]).localeCompare(
+                      String(b[1].attributes.friendly_name ?? b[0]),
+                    ),
+                  )
+                  .map(([id, entity]) => ({
+                    value: id,
+                    label: String(entity.attributes.friendly_name ?? id),
+                    keywords: id,
+                  }))
+                const entityOptions = [{ value: '', label: 'None' }, ...entities]
+                return (
+                  <div className="flex flex-col gap-2 rounded-lg bg-fill-strong/40 p-2">
+                    <label className={cn(row, 'grid-cols-[96px_1fr]')}>
+                      {kind.id === 'blind' ? 'Position feedback' : 'Stove state'}
+                      <Select
+                        aria-label={kind.id === 'blind' ? 'Position feedback' : 'Stove state'}
+                        value={item.state_entity_id ?? ''}
+                        options={entityOptions}
+                        onChange={v => onUpdate(item.id, { state_entity_id: v || undefined })}
+                      />
+                    </label>
+                    {kind.id === 'pellet_stove' && (
+                      <>
+                        <label className={cn(row, 'grid-cols-[96px_1fr]')}>
+                          Pellet level
+                          <Select
+                            aria-label="Pellet level"
+                            value={item.level_entity_id ?? ''}
+                            options={entityOptions}
+                            onChange={v => onUpdate(item.id, {
+                              level_entity_id: v || undefined,
+                              level_mode: v ? (item.level_mode ?? 'percentage') : undefined,
+                            })}
+                          />
+                        </label>
+                        {item.level_entity_id && (
+                          <label className={cn(row, 'grid-cols-[96px_1fr]')}>
+                            Level type
+                            <Select
+                              aria-label="Level type"
+                              value={item.level_mode ?? 'percentage'}
+                              options={[
+                                { value: 'percentage', label: 'Percentage' },
+                                { value: 'binary', label: 'Low-level alert (on = low)' },
+                              ]}
+                              onChange={v => onUpdate(item.id, { level_mode: v as 'percentage' | 'binary' })}
+                            />
+                          </label>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )
+              })()}
               {fits.length === 0 && <p className={note}>Nothing in Home Assistant drives what this item shows.</p>}
               {boundDevice && (
                 <>
