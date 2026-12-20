@@ -799,6 +799,10 @@ export default function DecorationPanel({
                     keywords: id,
                   }))
                 const entityOptions = [{ value: '', label: 'None' }, ...entities]
+                const levelOptions = [
+                  { value: '', label: 'None' },
+                  ...entities.filter(e => ['sensor', 'binary_sensor', 'input_boolean'].includes(e.value.split('.')[0])),
+                ]
                 return (
                   <div className="flex flex-col gap-2 rounded-lg bg-fill-strong/40 p-2">
                     <label className={cn(row, 'grid-cols-[96px_1fr]')}>
@@ -817,7 +821,7 @@ export default function DecorationPanel({
                           <Select
                             aria-label="Pellet level"
                             value={item.level_entity_id ?? ''}
-                            options={entityOptions}
+                            options={levelOptions}
                             onChange={v => onUpdate(item.id, {
                               level_entity_id: v || undefined,
                               level_mode: v ? (item.level_mode ?? 'percentage') : undefined,
