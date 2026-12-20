@@ -503,7 +503,6 @@ function UTurn({ w, l, h, flip, paint, steps = 16, guardrail = true }: Props) {
           </Rail>
           {Array.from({ length: turnCount + 1 }, (_, i) => {
             const theta = Math.PI - (i * Math.PI) / turnCount
-            const point = turnPoint(theta)
             const y = (straightCount + i + 1) * rise
             const outer = turnPoint(theta)
             const x = outer.x + Math.cos(theta) * (w / 2 - 0.035)
