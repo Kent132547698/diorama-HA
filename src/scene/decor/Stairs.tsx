@@ -417,7 +417,7 @@ function UTurn({ w, l, h, flip, paint, steps = 16, guardrail = true }: Props) {
   const going = run / straightCount
   const front = run / 2
   const startZ = -front
-  const radius = w * 0.68
+  const radius = w * 0.5
   const arcGoing = (Math.PI * radius) / turnCount
   const side = flip ? -1 : 1
   const turnY = (i: number) => (straightCount + i + 1) * rise
@@ -427,7 +427,7 @@ function UTurn({ w, l, h, flip, paint, steps = 16, guardrail = true }: Props) {
   })
   const railColor = paint('rail')
   return (
-    <group scale={[side, 1, 1]}>
+    <group position={[-radius * side, 0, 0]} scale={[side, 1, 1]}>
       {/* The straight lower run. */}
       {Array.from({ length: straightCount }, (_, i) => {
         const y = (i + 1) * rise
