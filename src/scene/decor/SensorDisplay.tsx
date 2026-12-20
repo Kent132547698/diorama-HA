@@ -39,6 +39,7 @@ export default function SensorDisplay({ kind, item, state }: Props) {
           position={[-0.42, 0, 0]}
           center
           distanceFactor={8}
+          occlude
           zIndexRange={[10, 0]}
           style={{ pointerEvents: 'none' }}
         >
