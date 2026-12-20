@@ -299,14 +299,6 @@ function PelletStove({ p, c, M, on, state }: Look & { state: ItemState | null })
         <cylinderGeometry args={[r * 1.025, r * 1.025, 0.036, SEG]} />
         <Material color={iron} material="metal" />
       </mesh>
-      <mesh position={[0, h + 0.004, 0]} scale={[1, 1, depthScale]}>
-        <torusGeometry args={[r * 0.78, 0.006, 6, SEG]} />
-        <Material color="#4a4d4f" material="metal" />
-      </mesh>
-      <mesh position={[0, h + 0.006, 0]} scale={[1, 1, depthScale]}>
-        <torusGeometry args={[r * 0.62, 0.004, 6, SEG]} />
-        <Material color="#4a4d4f" material="metal" />
-      </mesh>
       {/* XUP top exhaust connection and the short visible flue. */}
       <mesh position={[0, h + 0.045, -r * 0.12]} castShadow>
         <cylinderGeometry args={[0.075, 0.082, 0.06, SEG]} />
