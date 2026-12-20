@@ -466,7 +466,7 @@ export default function Devices({
     if (metered && hass && item.state_entity_id) {
       const entity = hass.states[item.state_entity_id]
       if (entity) {
-        const raw = entity.state.toLowerCase()
+        const raw = entity.state.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         const numericText = entity.state.trim().replace('%', '')
         const numeric = Number(numericText)
         const attributePosition = entity.attributes.current_position
@@ -477,7 +477,7 @@ export default function Devices({
               ? Math.min(1, Math.max(0, numeric > 1 ? numeric / 100 : numeric))
               : ['open', 'opening', 'opened', 'ouvert', 'ouverte', 'on', 'true'].includes(raw)
                 ? 1
-                : ['closed', 'closing', 'shut', 'ferme', 'fermée', 'fermé', 'off', 'false'].includes(raw)
+                : ['closed', 'closing', 'shut', 'ferme', 'off', 'false'].includes(raw)
                   ? 0
                   : undefined
         metered = {
