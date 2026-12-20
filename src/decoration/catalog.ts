@@ -2637,6 +2637,16 @@ export const DECORATION_KINDS: DecorationKind[] = [
     ],
   ),
   kind(
+    'pellet_stove',
+    'climate',
+    'MCZ HERA 8 XUP',
+    'floor',
+    [width(0.55, 0.42, 0.72), height(0.9, 0.65, 1.15)],
+    { body: '#343638', glass: '#17191b', flame: '#ff6b24', level: '#e5b34b' },
+    { body: 'metal', glass: 'glass', flame: 'matte', level: 'matte' },
+    TOGGLE,
+  ),
+  kind(
     'air_purifier',
     'climate',
     'Air purifier',
