@@ -481,6 +481,15 @@ function UTurn({ w, l, h, flip, paint, steps = 16, guardrail = true }: Props) {
           </group>
         )
       })}
+      {/* The final riser meets the upper floor after the last winder. */}
+      <Slab
+        size={[w, rise, 0.025]}
+        radius={0.002}
+        bevel={0.002}
+        position={[2 * radius, h - rise / 2, startZ]}
+      >
+        {paint('risers')}
+      </Slab>
       {guardrail && h >= RAILED_FROM && (
         <group>
           {/* A simple continuous handrail on the outside of the straight run. */}
