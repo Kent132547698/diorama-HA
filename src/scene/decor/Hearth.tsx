@@ -273,7 +273,6 @@ function PelletStove({ p, c, M, on, state }: Look & { state: ItemState | null })
   const windowR = r * 0.34
   const windowY = foot + bodyH * 0.56
   const front = r * 0.94
-  const lit = useEased(on ? 1 : 0, 1.8)
   const hasLevel = state?.granules !== undefined || state?.lowLevel !== undefined
   const filled = state?.lowLevel === undefined
     ? Math.round((state?.granules ?? 0) * 10)
