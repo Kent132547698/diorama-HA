@@ -21,6 +21,10 @@ export type ItemState = {
   power?: number
   // How wet a plant's soil is, 0 to 100, for a plant to wilt when it dries.
   moisture?: number
+  // Pellet level, from 0 to 1, when a dedicated sensor is configured.
+  granules?: number
+  // A binary pellet sensor says the hopper is low.
+  lowLevel?: boolean
   // Raw state string, for enum devices.
   text?: string
   // Goes up by one with every press of a button behind it. The piece plays
@@ -47,6 +51,8 @@ export function sameState(a: ItemState | null, b: ItemState | null) {
     a.unit !== b.unit ||
     a.power !== b.power ||
     a.moisture !== b.moisture ||
+    a.granules !== b.granules ||
+    a.lowLevel !== b.lowLevel ||
     a.text !== b.text ||
     a.presses !== b.presses ||
     a.place !== b.place ||
