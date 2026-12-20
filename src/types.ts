@@ -216,6 +216,8 @@ export type DecorationConfig = {
   params?: Record<string, number>
   // Colors per material slot, as hex strings.
   colors?: Record<string, string>
+  // Optional Home Assistant icon shown beside a sensor display value.
+  icon?: string
   // A light's color when on, as a hex string, for when its device says
   // none: a switch, or a light that has no color of its own. The warm
   // default glow when absent. A device that gives a color or a white

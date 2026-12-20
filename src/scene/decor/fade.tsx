@@ -14,8 +14,8 @@ type Uniforms = { uDioFadeFrom: { value: number }; uDioFadeTo: { value: number }
 
 const PATCHED = 'dioFade'
 
-// Has the material fade by the height of each point, in the world. Its own
-// parts are drawn in its own material, so changing it touches nothing else.
+// Has the material fade by the height of each point. This is called only
+// after the material has been isolated for this particular Faded group.
 function patch(material: Material, uniforms: Uniforms) {
   if (material.userData[PATCHED] === uniforms) return
   material.userData[PATCHED] = uniforms
@@ -54,7 +54,6 @@ function patch(material: Material, uniforms: Uniforms) {
 export function Faded({ fade, children }: { fade?: Fade; children: ReactNode }) {
   const group = useRef<Group>(null)
   const uniforms = useRef<Uniforms>({ uDioFadeFrom: { value: 0 }, uDioFadeTo: { value: 1 } })
-  // Every render, since a part built since has a material of its own.
   useLayoutEffect(() => {
     if (!fade || !group.current) return
     uniforms.current.uDioFadeFrom.value = fade.from
@@ -62,9 +61,20 @@ export function Faded({ fade, children }: { fade?: Fade; children: ReactNode }) 
     group.current.traverse(object => {
       const mesh = object as Mesh
       if (!mesh.isMesh) return
-      for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
-        patch(material, uniforms.current)
-      }
+
+      // Three.js assets can share cached materials between decorations. Patching
+      // a shared material in place stacks onBeforeCompile hooks from each Faded
+      // group, which injects the same GLSL declarations more than once. Give
+      // this group its own material instance before applying the shader patch.
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      const isolated = materials.map(material => {
+        if (material.userData[PATCHED] === uniforms.current) return material
+        const clone = material.clone()
+        delete clone.userData[PATCHED]
+        patch(clone, uniforms.current)
+        return clone
+      })
+      mesh.material = Array.isArray(mesh.material) ? isolated : isolated[0]
     })
   })
   return <group ref={group}>{children}</group>

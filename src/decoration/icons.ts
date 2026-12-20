@@ -107,6 +107,7 @@ const BY_KIND: Record<string, IconDefinition> = {
   plant_wall: faLeaf,
   wall_mirror: faImage,
   wall_clock: faClock,
+  sensor_display: faTemperatureHalf,
   vase: faSeedling,
   books: faBoxArchive,
   piano: faMusic,

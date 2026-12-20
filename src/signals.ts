@@ -61,6 +61,7 @@ export type SignalValues = {
   // Kelvin
   warmth?: number
   value?: number
+  unit?: string
   state?: string
   // When it was last pressed, as Home Assistant says. It changes with every
   // press, which is all that is read from it.
@@ -188,6 +189,7 @@ export function signalValues(hass: HomeAssistant, entityId: string): SignalValue
           : ALARM_WORDS.has(state.toLowerCase())
       return {
         value: known,
+        unit: typeof attrs.unit_of_measurement === 'string' ? attrs.unit_of_measurement : undefined,
         state,
         moisture: attrs.device_class === 'moisture' ? known : undefined,
         ...(alarm && { on: true }),

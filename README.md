@@ -24,6 +24,10 @@ Everything is built inside Home Assistant, in the card's own full-screen editor.
 
 ![The editor with the sofa selected](docs/images/editor.png)
 
+## Numeric sensor display
+
+The **Sensor display** decoration can be placed like any other piece of furniture and bound to a numeric Home Assistant entity. It shows the current reading and the unit reported by the entity, and its decimal precision can be adjusted in the editor. It is intended for readings such as room temperature, battery percentage and electrical power. Diagnostic sensor classes such as battery, power, voltage and current are included in this decoration's entity picker.
+
 ## Install
 
 Diorama needs Home Assistant 2024.6 or newer.

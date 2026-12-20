@@ -205,6 +205,7 @@ function itemState(
     levels,
     glow,
     value: v.value,
+    unit: v.unit,
     moisture: v.moisture,
     text: v.state,
     presses: signals.includes('press') ? countPresses(presses, entityId, v.pressed) : undefined,

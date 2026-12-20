@@ -14,6 +14,7 @@ const PLACEABLE_DOMAINS = [
   'camera',
   'vacuum',
   'sensor',
+  'number',
   'binary_sensor',
   'button',
   'input_button',
@@ -118,7 +119,7 @@ export function deviceName(hass: HomeAssistant, entityId: string, deviceId: stri
 // Areas are not required: Home Assistant does not force one on anything.
 // Hidden entities are in too: Home Assistant hides the lights in a group,
 // and each spot of a ceiling may stand on the plan on its own.
-export function placeableEntities(hass: HomeAssistant): EntityInfo[] {
+export function placeableEntities(hass: HomeAssistant, includeNoisySensors = false): EntityInfo[] {
   const out: EntityInfo[] = []
   const registry = hass.entities ?? {}
   const unregistered = Object.keys(hass.states)
@@ -130,7 +131,7 @@ export function placeableEntities(hass: HomeAssistant): EntityInfo[] {
     if (entry.entity_category && !READINGS.includes(domain)) continue
     if (domain === 'sensor') {
       const deviceClass = hass.states[entry.entity_id]?.attributes.device_class
-      if (typeof deviceClass === 'string' && NOISY_SENSORS.has(deviceClass)) continue
+      if (!includeNoisySensors && typeof deviceClass === 'string' && NOISY_SENSORS.has(deviceClass)) continue
     }
     const areaId = entityArea(hass, entry.entity_id)
     out.push({

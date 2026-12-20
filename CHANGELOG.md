@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- A Sensor display decoration can be placed in a room and bound to a numeric Home Assistant sensor, number or input_number. It displays the live value and unit, with adjustable dimensions and decimal places. Battery, power, voltage and current sensors are available to this decoration even though they are normally hidden from the general device picker.
+
 ## [1.12.2] - 2026-12-02
 
 ### Changed

@@ -19,6 +19,7 @@ import { isModelKind, MODEL_FAMILY, modelIdOf, modelKinds } from '#/decoration/m
 import { heavyNote, importFiles, importLink, sizeNote } from '#/editor/importModel.ts'
 import { placeableEntities } from '#/devices/catalog.ts'
 import ModelPreview from '#/editor/ModelPreview.tsx'
+import { IconPicker } from '#/editor/IconPicker.tsx'
 import TrySection from '#/editor/TrySection.tsx'
 import { canTry, type TryState, type TryStates } from '#/editor/tryState.ts'
 import { PreviewHandle, ResetButton, SelectedHeader, Signals, Slider, Sticky, Switch } from '#/editor/panel.tsx'
@@ -245,7 +246,7 @@ export default function DecorationPanel({
       hass ? deviceSignals(hass, entityId).filter(x => kind.expresses.includes(x)).length : 0
     const own = preferredDomains(kind)
     const ownKind = (entityId: string) => (own.includes(entityId.split('.')[0]) ? 1 : 0)
-    const fits = (hass ? placeableEntities(hass) : [])
+    const fits = (hass ? placeableEntities(hass, kind.id === 'sensor_display' || kind.id === 'sensor_list_only') : [])
       .filter(e => shared(e.entity_id) > 0)
       .sort(
         (a, b) =>
@@ -437,6 +438,33 @@ export default function DecorationPanel({
               </label>
             )
           })}
+          {kind.id === 'sensor_display' && (
+            <>
+              <div className={cn(row, 'grid-cols-[96px_1fr]')}>
+                Icon
+                <IconPicker
+                  value={item.icon}
+                  fallback="mdi:gauge"
+                  onChange={icon => onUpdate(item.id, { icon })}
+                />
+              </div>
+              <label className={cn(row, 'grid-cols-[96px_1fr_24px]')}>
+                Text color
+                <input
+                  type="color"
+                  className={colorWell}
+                  aria-label="Sensor display text color"
+                  value={item.colors?.text ?? '#ffffff'}
+                  onChange={e => onUpdate(item.id, { colors: { ...item.colors, text: e.target.value } })}
+                />
+                <ResetButton
+                  label="Text color"
+                  changed={item.colors?.text !== undefined && item.colors.text.toLowerCase() !== '#ffffff'}
+                  onReset={() => onUpdate(item.id, { colors: without(item.colors ?? {}, 'text') })}
+                />
+              </label>
+            </>
+          )}
           <label className={cn(row, 'grid-cols-[96px_1fr_56px_24px]')}>
             Rotation
             {/* On the same five degree steps the handle on the plan turns it by. */}

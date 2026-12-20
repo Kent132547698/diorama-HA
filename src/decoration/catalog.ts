@@ -106,6 +106,8 @@ const FAMILY_DOMAINS: Record<string, string[]> = {
   climate: ['climate', 'fan', 'humidifier'],
 }
 const KIND_DOMAINS: Record<string, string[]> = {
+  sensor_display: ['sensor', 'number', 'input_number'],
+  sensor_list_only: ['sensor', 'number', 'input_number'],
   projector_screen: ['cover'],
   awning: ['cover'],
   louvred_pergola: ['cover'],
@@ -2137,6 +2139,33 @@ export const DECORATION_KINDS: DecorationKind[] = [
         materials: { case: 'matte', keys: 'matte', sharps: 'matte', fittings: 'metal' },
       },
     ],
+  ),
+  // A floating, text-only readout for a numeric Home Assistant entity.
+  // A sensor bound to a room without drawing a readout in the 3D view.
+  // Its Home Assistant entity still belongs to the room's equipment panel.
+  kind(
+    'sensor_list_only',
+    'decor',
+    'Sensor (room list only)',
+    'floor',
+    [],
+    {},
+    {},
+    ['value'],
+  ),
+  kind(
+    'sensor_display',
+    'decor',
+    'Sensor display',
+    'floor',
+    [
+      p('size', 'Text size', 0.16, 0.08, 0.32, 0.01),
+      p('elevation', 'Display height', 0.9, 0.2, 2.4, 0.05),
+      p('decimals', 'Decimal places', 1, 0, 3, 1, ''),
+    ],
+    {},
+    {},
+    ['value'],
   ),
   kind(
     'vase',
