@@ -15,6 +15,8 @@ type Props = {
   // Turns left, or has its rail on the left.
   flip: boolean
   paint: Paint
+  steps?: number
+  guardrail?: boolean
 }
 
 // Stairs that climb a whole storey, from the floor at the front, toward +z,
@@ -402,7 +404,115 @@ function Quarter({ w, l, h, reach, flip, paint }: Omit<Props, 'style'>) {
   )
 }
 
+// One continuous flight with a compact 180-degree turn at its upper end.
+// The turn is made from four radial winder treads rather than a square
+// landing; there is no separate parallel flight.
+function UTurn({ w, l, h, flip, paint, steps = 16, guardrail = true }: Props) {
+  const count = Math.max(6, Math.round(steps))
+  const rise = h / count
+  const treads = count - 1
+  const turnCount = Math.min(4, Math.max(3, Math.round(treads * 0.22)))
+  const straightCount = treads - turnCount
+  const run = l
+  const going = run / straightCount
+  const front = run / 2
+  const startZ = -front
+  const radius = w * 0.68
+  const arcGoing = (Math.PI * radius) / turnCount
+  const side = flip ? -1 : 1
+  const turnY = (i: number) => (straightCount + i + 1) * rise
+  const turnPoint = (theta: number) => ({
+    x: radius + radius * Math.cos(theta),
+    z: startZ + radius * Math.sin(theta),
+  })
+  const railColor = paint('rail')
+  return (
+    <group scale={[side, 1, 1]}>
+      {/* The straight lower run. */}
+      {Array.from({ length: straightCount }, (_, i) => {
+        const y = (i + 1) * rise
+        const z = front - i * going - going / 2
+        return (
+          <group key={i}>
+            <Slab
+              size={[w, 0.045, going + NOSING]}
+              radius={0.006}
+              bevel={0.004}
+              position={[0, y - 0.045, z]}
+            >
+              {paint('treads')}
+            </Slab>
+            <Slab
+              size={[w, Math.max(rise - 0.045, 0.01), 0.025]}
+              radius={0.002}
+              bevel={0.002}
+              position={[0, y - rise / 2, z - going / 2]}
+            >
+              {paint('risers')}
+            </Slab>
+          </group>
+        )
+      })}
+      {/* Four fan-shaped treads turn the same flight through 180 degrees. */}
+      {Array.from({ length: turnCount }, (_, i) => {
+        const a = Math.PI - (i * Math.PI) / turnCount
+        const b = Math.PI - ((i + 1) * Math.PI) / turnCount
+        const theta = (a + b) / 2
+        const point = turnPoint(theta)
+        const y = turnY(i)
+        return (
+          <group key={`turn-${i}`} position={[point.x, 0, point.z]} rotation={[0, theta, 0]}>
+            <Slab
+              size={[w, 0.045, arcGoing + NOSING]}
+              radius={0.006}
+              bevel={0.004}
+              position={[0, y - 0.045, 0]}
+            >
+              {paint('treads')}
+            </Slab>
+            <Slab
+              size={[w, Math.max(rise - 0.045, 0.01), 0.025]}
+              radius={0.002}
+              bevel={0.002}
+              position={[0, y - rise / 2, -arcGoing / 2]}
+            >
+              {paint('risers')}
+            </Slab>
+          </group>
+        )
+      })}
+      {guardrail && h >= RAILED_FROM && (
+        <group>
+          {/* A simple continuous handrail on the outside of the straight run. */}
+          <Rail
+            from={[RAIL_H + rise, front - 0.04]}
+            to={[RAIL_H + straightCount * rise, startZ + 0.04]}
+            x={-w / 2 - 0.025}
+            r={RAIL_R}
+          >
+            {railColor}
+          </Rail>
+          {Array.from({ length: turnCount + 1 }, (_, i) => {
+            const theta = Math.PI - (i * Math.PI) / turnCount
+            const point = turnPoint(theta)
+            const y = (straightCount + i + 1) * rise
+            const outer = turnPoint(theta)
+            const x = outer.x + Math.cos(theta) * (w / 2 - 0.035)
+            const z = outer.z + Math.sin(theta) * (w / 2 - 0.035)
+            return (
+              <Post key={i} x={x} z={z} y={y - rise} top={y + RAIL_H} r={0.012}>
+                {railColor}
+              </Post>
+            )
+          })}
+        </group>
+      )}
+    </group>
+  )
+}
+
 export default function Stairs(props: Props) {
   if (props.style === 'quarter') return <Quarter {...props} />
+  if (props.style === 'u_turn') return <UTurn {...props} />
   return <Straight {...props} />
 }
