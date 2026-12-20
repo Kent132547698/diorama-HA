@@ -292,25 +292,40 @@ function PelletStove({ p, c, M, on, state }: Look & { state: ItemState | null })
         <cylinderGeometry args={[r * 1.02, r * 1.02, 0.024, SEG]} />
         {M('body')}
       </mesh>
-      {/* Round viewing glass and its dark metal bezel on the front. */}
-      <mesh position={[0, windowY, front + 0.002]}>
-        <circleGeometry args={[windowR, 40]} />
-        <Glass color={c('glass')} opacity={0.28} />
+      {/* A recessed round combustion chamber, with a refractory lining. */}
+      <mesh position={[0, windowY, front - 0.045]}>
+        <circleGeometry args={[windowR * 0.94, 48]} />
+        <meshStandardMaterial color="#17191a" roughness={0.92} />
       </mesh>
-      <mesh position={[0, windowY, front + 0.006]}>
-        <torusGeometry args={[windowR, 0.012, 10, SEG]} />
-        {M('body')}
+      <mesh position={[0, windowY, front - 0.038]}>
+        <torusGeometry args={[windowR * 0.83, 0.012, 10, SEG]} />
+        <meshStandardMaterial color="#4b4540" metalness={0.55} roughness={0.58} />
+      </mesh>
+      {/* The small pellet burner sits at the bottom of the chamber: no logs. */}
+      <mesh position={[0, windowY - windowR * 0.68, front - 0.03]} rotation={[0, 0, 0]}>
+        <boxGeometry args={[windowR * 0.92, 0.018, 0.028]} />
+        <meshStandardMaterial color="#55504a" metalness={0.72} roughness={0.48} />
       </mesh>
       <Flames
         on={on}
-        width={windowR * 1.25}
-        height={windowR * 1.35}
+        width={windowR * 1.22}
+        height={windowR * 1.28}
         count={7}
-        position={[0, windowY - windowR * 0.45, front - 0.012]}
+        position={[0, windowY - windowR * 0.36, front - 0.025]}
         outer={c('flame')}
         mid="#ffad38"
         inner="#fff0b0"
       />
+      {/* Clear, lightly tinted glass in front of the fire, not an opaque black disc. */}
+      <mesh position={[0, windowY, front + 0.004]}>
+        <circleGeometry args={[windowR * 0.91, 48]} />
+        <Glass color="#dcecf2" opacity={0.10} />
+      </mesh>
+      {/* A raised metal bezel frames the round window. */}
+      <mesh position={[0, windowY, front + 0.012]}>
+        <torusGeometry args={[windowR, 0.016, 12, SEG]} />
+        <meshStandardMaterial color="#343638" metalness={0.78} roughness={0.34} />
+      </mesh>
       <Halo
         on={on}
         position={[0, windowY, front + 0.22]}
@@ -335,7 +350,6 @@ function PelletStove({ p, c, M, on, state }: Look & { state: ItemState | null })
     </group>
   )
 }
-
 // The outline of a fir frond: full near its base, tapering to the tip,
 // with the needles along its edge as saw teeth.
 const FROND = (t: number) => {
