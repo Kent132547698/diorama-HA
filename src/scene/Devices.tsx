@@ -469,14 +469,17 @@ export default function Devices({
         const raw = entity.state.toLowerCase()
         const numericText = entity.state.trim().replace('%', '')
         const numeric = Number(numericText)
+        const attributePosition = entity.attributes.current_position
         const position =
-          Number.isFinite(numeric) && numericText !== ''
-            ? Math.min(1, Math.max(0, numeric > 1 ? numeric / 100 : numeric))
-            : ['open', 'opening', 'opened', 'ouvert', 'ouverte', 'on', 'true'].includes(raw)
-              ? 1
-              : ['closed', 'closing', 'shut', 'ferme', 'fermée', 'fermé', 'off', 'false'].includes(raw)
-                ? 0
-                : undefined
+          typeof attributePosition === 'number'
+            ? Math.min(1, Math.max(0, attributePosition / 100))
+            : Number.isFinite(numeric) && numericText !== ''
+              ? Math.min(1, Math.max(0, numeric > 1 ? numeric / 100 : numeric))
+              : ['open', 'opening', 'opened', 'ouvert', 'ouverte', 'on', 'true'].includes(raw)
+                ? 1
+                : ['closed', 'closing', 'shut', 'ferme', 'fermée', 'fermé', 'off', 'false'].includes(raw)
+                  ? 0
+                  : undefined
         metered = {
           ...metered,
           on: position === undefined ? !['off', 'closed', 'idle', 'unavailable', 'unknown'].includes(raw) : position > 0,
