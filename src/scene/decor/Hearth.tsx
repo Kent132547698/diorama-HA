@@ -246,8 +246,7 @@ function Stove({ p, c, M, on }: Look) {
             <boxGeometry args={[doorW + 0.05, 0.025, 0.02]} />
             {iron}
           </mesh>
-          <mesh position={[s * (doorW / 2 + 0.0125), doorY + doorH / 2, front + 0.01]}>
-            <boxGeometry args={[0.025, doorH, 0.02]} />
+          <mesh position={[s * (doorW / 2 + 0.0125), doorY + doorH / 2, front + 0.01]}>            <boxGeometry args={[0.025, doorH, 0.02]} />
             {iron}
           </mesh>
         </group>
@@ -327,11 +326,11 @@ function PelletStove({ p, c, M, on, state }: Look & { state: ItemState | null })
       </mesh>
 
       {/* Dark recessed combustion chamber, behind a tall narrow glass door. */}
-      <mesh position={[0, windowY, front - 0.045]}>
+      <mesh position={[0, windowY, front - 0.075]}>
         <planeGeometry args={[windowW * 0.94, windowH * 0.94]} />
         <meshStandardMaterial color="#101213" roughness={0.96} />
       </mesh>
-      <mesh position={[0, windowY - windowH * 0.37, front - 0.028]}>
+      <mesh position={[0, windowY - windowH * 0.37, front - 0.055]}>
         <boxGeometry args={[windowW * 0.72, 0.018, 0.025]} />
         <meshStandardMaterial color="#575b5c" metalness={0.72} roughness={0.48} />
       </mesh>
@@ -340,30 +339,30 @@ function PelletStove({ p, c, M, on, state }: Look & { state: ItemState | null })
         width={windowW * 0.72}
         height={windowH * 0.72}
         count={7}
-        position={[0, windowY - windowH * 0.2, front - 0.024]}
+        position={[0, windowY - windowH * 0.06, front - 0.05]}
         outer={c('flame')}
         mid="#ffad38"
         inner="#fff0b0"
       />
       {/* Clear glass, not a black panel: the dark surround belongs to the door frame. */}
-      <mesh position={[0, windowY, front + 0.002]}>
+      <mesh position={[0, windowY, front - 0.028]}>
         <planeGeometry args={[windowW * 0.84, windowH * 0.9]} />
         <Glass color="#e5f1f3" opacity={0.075} />
       </mesh>
       {[-1, 1].map(s => (
         <group key={s}>
-          <mesh position={[0, windowY + s * (windowH * 0.46), front + 0.012]}>
+          <mesh position={[0, windowY + s * (windowH * 0.46), front - 0.014]}>
             <boxGeometry args={[windowW * 0.94, 0.022, 0.024]} />
             <meshStandardMaterial color={frame} metalness={0.82} roughness={0.32} />
           </mesh>
-          <mesh position={[s * (windowW * 0.47), windowY, front + 0.012]}>
+          <mesh position={[s * (windowW * 0.47), windowY, front - 0.014]}>
             <boxGeometry args={[0.022, windowH * 0.94, 0.024]} />
             <meshStandardMaterial color={frame} metalness={0.82} roughness={0.32} />
           </mesh>
         </group>
       ))}
       {/* Door handle and lower air slots. */}
-      <mesh position={[windowW * 0.58, windowY + windowH * 0.28, front + 0.018]}>
+      <mesh position={[windowW * 0.58, windowY + windowH * 0.28, front - 0.008]}>
         <boxGeometry args={[0.014, 0.075, 0.018]} />
         <Material color="#777b7c" material="metal" />
       </mesh>
@@ -375,7 +374,7 @@ function PelletStove({ p, c, M, on, state }: Look & { state: ItemState | null })
       ))}
       <Halo
         on={on}
-        position={[0, windowY, front + 0.2]}
+        position={[0, windowY, front + 0.16]}
         color={c('flame')}
         intensity={0.38}
         distance={1.5}
@@ -496,8 +495,7 @@ function bareTree(R: number, y0: number, h: number) {
       }
     }
     if (depth >= 4 || len < 0.1) return
-    const kids = depth === 0 ? 3 : rnd() < 0.4 ? 3 : 2
-    const spin = rnd() * Math.PI * 2
+    const kids = depth === 0 ? 3 : rnd() < 0.4 ? 3 : 2    const spin = rnd() * Math.PI * 2
     for (let i = 0; i < kids; i++) {
       const turn = spin + (i / kids) * Math.PI * 2 + (rnd() - 0.5) * 0.8
       // The limb leaves at an angle from its parent, reaching out and up.
@@ -746,8 +744,7 @@ function PetFountain({ p, c, M, on }: Look) {
             on={on}
             reach={R * 0.55}
             apex={R * 0.45}
-            from={R * 0.37}
-            spread={0.004}
+            from={R * 0.37}            spread={0.004}
             count={10}
             speed={1.1}
             size={0.004}
