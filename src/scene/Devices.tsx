@@ -454,16 +454,58 @@ export default function Devices({
     const tried = onTry && kind && canTry(kind)
     const tryState = tried ? tries?.[item.id] : undefined
     const read =
-      device && hass ? itemState(hass, device, guesses, presses, item.light_color, item.light_brightness) : null
+      device && hass
+        ? itemState(hass, device, guesses, presses, item.light_color, item.light_brightness)
+        : item.state_entity_id || item.level_entity_id
+          ? { on: false, levels: {}, glow: [1, 1, 1] as [number, number, number] }
+          : null
+    // Some models have a command entity and a separate feedback entity.
+    // Keep the command device for clicks, but let the feedback drive the
+    // actual animation and the optional pellet indicator.
+    let metered = read
+    if (metered && hass && item.state_entity_id) {
+      const entity = hass.states[item.state_entity_id]
+      if (entity) {
+        const raw = entity.state.toLowerCase()
+        const numeric = Number(entity.state)
+        const position =
+          Number.isFinite(numeric) && entity.state.trim() !== ''
+            ? Math.min(1, Math.max(0, numeric > 1 ? numeric / 100 : numeric))
+            : ['open', 'opening', 'opened', 'on', 'true'].includes(raw)
+              ? 1
+              : ['closed', 'closing', 'shut', 'off', 'false'].includes(raw)
+                ? 0
+                : undefined
+        metered = {
+          ...metered,
+          on: position === undefined ? !['off', 'closed', 'idle', 'unavailable', 'unknown'].includes(raw) : position > 0,
+          ...(position !== undefined && {
+            level: position,
+            levels: { ...metered.levels, open: position },
+          }),
+          text: entity.state,
+        }
+      }
+    }
+    if (metered && hass && item.level_entity_id) {
+      const entity = hass.states[item.level_entity_id]
+      if (entity) {
+        if (item.level_mode === 'binary') {
+          metered = { ...metered, lowLevel: entity.state.toLowerCase() === 'on' }
+        } else {
+          const value = Number(entity.state)
+          if (Number.isFinite(value) && entity.state.trim() !== '')
+            metered = { ...metered, granules: Math.min(1, Math.max(0, value / 100)) }
+        }
+      }
+    }
     // Only a smart plug shows what its device draws, so nothing else is drawn
     // again every time the reading moves.
     // A robot vacuum says which room it is cleaning, when it knows.
-    const metered =
-      read && item.kind === 'smart_plug'
-        ? { ...read, power: powerOf(hass!, device!.entity_id) }
-        : read && item.kind === 'vacuum_robot'
-          ? { ...read, place: vacuumRoom(hass!, device!.entity_id, rooms) }
-          : read
+    if (metered && item.kind === 'smart_plug' && device && hass)
+      metered = { ...metered, power: powerOf(hass, device.entity_id) }
+    else if (metered && item.kind === 'vacuum_robot' && device && hass)
+      metered = { ...metered, place: vacuumRoom(hass, device.entity_id, rooms) }
     const flip = !!item.invert && !!kind && invertible(kind)
     const real = flip ? inverted(metered) : metered
     // What the device says that trying has no control for, like a reading,
