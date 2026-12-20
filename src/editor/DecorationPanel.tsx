@@ -780,11 +780,11 @@ export default function DecorationPanel({
                 ]}
                 onChange={v => onBind(item.id, v || null)}
               />
-              {(kind.id === 'blind' || kind.id === 'pellet_stove') && hass && (() => {
+              {(kind.id === 'blind' || kind.id === 'garage_door' || kind.id === 'pellet_stove') && hass && (() => {
                 const entities = Object.entries(hass.states)
                   .filter(([id]) => {
                     const domain = id.split('.')[0]
-                    return kind.id === 'blind'
+                    return kind.id === 'blind' || kind.id === 'garage_door'
                       ? ['sensor', 'binary_sensor', 'input_text', 'input_boolean', 'cover'].includes(domain)
                       : ['sensor', 'binary_sensor', 'input_boolean', 'switch', 'input_text'].includes(domain)
                   })
@@ -806,9 +806,9 @@ export default function DecorationPanel({
                 return (
                   <div className="flex flex-col gap-2 rounded-lg bg-fill-strong/40 p-2">
                     <label className={cn(row, 'grid-cols-[96px_1fr]')}>
-                      {kind.id === 'blind' ? 'Position feedback' : 'Stove state'}
+                      {kind.id === 'blind' || kind.id === 'garage_door' ? 'Position feedback' : 'Stove state'}
                       <Select
-                        aria-label={kind.id === 'blind' ? 'Position feedback' : 'Stove state'}
+                        aria-label={kind.id === 'blind' || kind.id === 'garage_door' ? 'Position feedback' : 'Stove state'}
                         value={item.state_entity_id ?? ''}
                         options={entityOptions}
                         onChange={v => onUpdate(item.id, { state_entity_id: v || undefined })}
