@@ -218,6 +218,14 @@ export type DecorationConfig = {
   colors?: Record<string, string>
   // Optional Home Assistant icon shown beside a sensor display value.
   icon?: string
+  // Additional entity roles for decorations driven by more than one HA entity.
+  // The primary device remains responsible for commands; these entities can
+  // independently provide the visual state or a numeric level.
+  state_entity_id?: string
+  level_entity_id?: string
+  // How a secondary level entity is interpreted: percentage (0–100) or
+  // binary alarm (off = normal, on = low level).
+  level_mode?: 'percentage' | 'binary'
   // A light's color when on, as a hex string, for when its device says
   // none: a switch, or a light that has no color of its own. The warm
   // default glow when absent. A device that gives a color or a white
