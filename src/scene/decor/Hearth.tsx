@@ -41,6 +41,8 @@ export default function HearthModel({ kind, item, state }: Props) {
   switch (kind.id) {
     case 'fireplace':
       return look.style === 'stove' ? <Stove {...look} /> : <LinearFire {...look} />
+    case 'pellet_stove':
+      return <PelletStove {...look} state={state} />
     case 'christmas_tree':
       return <ChristmasTree {...look} />
     case 'pet_feeder':
@@ -255,6 +257,82 @@ function Stove({ p, c, M, on }: Look) {
         <Material color={c('logs')} material="metal" />
       </mesh>
       <Halo on={on} position={[0, doorY + doorH / 2, front + 0.3]} color={FIRE_LIGHT} intensity={0.7} distance={2.6} />
+    </group>
+  )
+}
+
+// A compact cylindrical pellet stove with a round front window. Its flame
+// follows the stove state; the small front gauge is absent until a level
+// entity is configured.
+function PelletStove({ p, c, M, on, state }: Look & { state: ItemState | null }) {
+  const w = p('width')
+  const h = p('height')
+  const r = w / 2
+  const foot = 0.055
+  const bodyH = h - foot
+  const windowR = r * 0.34
+  const windowY = foot + bodyH * 0.56
+  const front = r * 0.94
+  const lit = useEased(on ? 1 : 0, 1.8)
+  const hasLevel = state?.granules !== undefined || state?.lowLevel !== undefined
+  const filled = state?.lowLevel === undefined
+    ? Math.round((state?.granules ?? 0) * 10)
+    : state.lowLevel ? 2 : 10
+  const gaugeColor = state?.lowLevel ? '#e34b3f' : c('level')
+  return (
+    <group>
+      <mesh position={[0, foot / 2, 0]} castShadow>
+        <cylinderGeometry args={[r * 0.9, r * 0.94, foot, SEG]} />
+        {M('body')}
+      </mesh>
+      <mesh position={[0, foot + bodyH / 2, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[r, r, bodyH, SEG]} />
+        {M('body')}
+      </mesh>
+      <mesh position={[0, h - 0.012, 0]} castShadow>
+        <cylinderGeometry args={[r * 1.02, r * 1.02, 0.024, SEG]} />
+        {M('body')}
+      </mesh>
+      {/* Round viewing glass and its dark metal bezel on the front. */}
+      <mesh position={[0, windowY, front + 0.002]}>
+        <circleGeometry args={[windowR, 40]} />
+        <Glass color={c('glass')} opacity={0.28} />
+      </mesh>
+      <mesh position={[0, windowY, front + 0.006]}>
+        <torusGeometry args={[windowR, 0.012, 10, SEG]} />
+        {M('body')}
+      </mesh>
+      <Flames
+        on={on}
+        width={windowR * 1.25}
+        height={windowR * 1.35}
+        count={7}
+        position={[0, windowY - windowR * 0.45, front - 0.012]}
+        outer={c('flame')}
+        mid="#ffad38"
+        inner="#fff0b0"
+      />
+      <Halo
+        on={on}
+        position={[0, windowY, front + 0.22]}
+        color={c('flame')}
+        intensity={0.45}
+        distance={1.6}
+      />
+      {hasLevel && (
+        <group position={[r * 0.67, foot + bodyH * 0.3, front + 0.008]}>
+          {Array.from({ length: 10 }, (_, i) => (
+            <mesh key={i} position={[0, i * 0.018, 0]}>
+              <boxGeometry args={[0.026, 0.012, 0.009]} />
+              <meshStandardMaterial
+                color={i < filled ? gaugeColor : '#252729'}
+                emissive={i < filled ? gaugeColor : '#000000'}
+                emissiveIntensity={i < filled ? 0.18 : 0}
+              />
+            </mesh>
+          ))}
+        </group>
+      )}
     </group>
   )
 }
