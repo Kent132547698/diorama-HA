@@ -246,7 +246,8 @@ function Stove({ p, c, M, on }: Look) {
             <boxGeometry args={[doorW + 0.05, 0.025, 0.02]} />
             {iron}
           </mesh>
-          <mesh position={[s * (doorW / 2 + 0.0125), doorY + doorH / 2, front + 0.01]}>            <boxGeometry args={[0.025, doorH, 0.02]} />
+          <mesh position={[s * (doorW / 2 + 0.0125), doorY + doorH / 2, front + 0.01]}>
+            <boxGeometry args={[0.025, doorH, 0.02]} />
             {iron}
           </mesh>
         </group>
@@ -495,7 +496,8 @@ function bareTree(R: number, y0: number, h: number) {
       }
     }
     if (depth >= 4 || len < 0.1) return
-    const kids = depth === 0 ? 3 : rnd() < 0.4 ? 3 : 2    const spin = rnd() * Math.PI * 2
+    const kids = depth === 0 ? 3 : rnd() < 0.4 ? 3 : 2
+    const spin = rnd() * Math.PI * 2
     for (let i = 0; i < kids; i++) {
       const turn = spin + (i / kids) * Math.PI * 2 + (rnd() - 0.5) * 0.8
       // The limb leaves at an angle from its parent, reaching out and up.
@@ -744,7 +746,8 @@ function PetFountain({ p, c, M, on }: Look) {
             on={on}
             reach={R * 0.55}
             apex={R * 0.45}
-            from={R * 0.37}            spread={0.004}
+            from={R * 0.37}
+            spread={0.004}
             count={10}
             speed={1.1}
             size={0.004}
